@@ -1,6 +1,9 @@
 name: Fold 5 custom APK build
 
 on:
+  push:
+    branches:
+      - fold5-chat-customization
   workflow_dispatch:
 
 jobs:
