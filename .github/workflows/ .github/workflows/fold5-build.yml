@@ -1,1 +1,35 @@
+name: Fold 5 custom APK build
 
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Download Twitch 19.0.1
+        run: |
+          wget 'https://www.dropbox.com/scl/fi/tbvzo1maqc4mhiv9g9ua9/twitch-19.0.1.apk?rlkey=sddfn7rh4z802q4wsl46cvatz&st=byzd585o&dl=1' -O twitch.apk
+
+      - name: Build BTTV APK
+        run: |
+          mkdir -p dist
+          docker run --rm \
+            -v "$PWD/twitch.apk:/usr/build/twitch.apk" \
+            -v "$PWD/dist:/usr/build/dist" \
+            -v "$PWD/patches:/usr/build/patches" \
+            -v "$PWD/mod:/usr/build/mod" \
+            -v "$PWD/.all-contributorsrc:/usr/build/.all-contributorsrc" \
+            -v "$PWD/bttv.manifest.json:/usr/build/bttv.manifest.json" \
+            ghcr.io/bttv-android/builder
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: fold5-bttv-apk
+          path: dist/twitch.apk
+          retention-days: 7
